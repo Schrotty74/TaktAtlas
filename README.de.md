@@ -11,7 +11,7 @@ Eine Mac-Schreibtischuhr, inspiriert von der Schweizer Bahnhofsuhr.
 ## Funktionen
 
 - Du kannst zwischen dem Original-Zifferblatt und einer Variante mit Wochentag und Datum auf drei Uhr wählen.
-- Dreh die Uhr horizontal um volle 360°, um die Rückseite zu sehen. Neigung und Größe lassen sich ebenfalls einstellen.
+- Dreh die Uhr horizontal oder vertikal um volle 360°, um beide Seiten zu sehen. Die Größe kannst du frei einstellen.
 - Im Schweizer Modus erreicht der Sekundenzeiger die Zwölf nach 58,5 Sekunden und hält dort 1,5 Sekunden an. Zum Minutenwechsel springt der Minutenzeiger weiter.
 - Die Uhr kann auf dem Schreibtisch, auf normaler Fensterebene oder im Vordergrund liegen. Klicks kannst du durchreichen lassen. Das Dock-Symbol ist optional.
 - Der Wecker klingelt einmal oder täglich, solange TaktAtlas läuft. Er kann den Mac nicht aufwecken.
