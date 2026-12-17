@@ -17,6 +17,18 @@ A Mac desktop clock inspired by the Swiss railway clock.
 - Set a one-time or daily alarm. TaktAtlas must be running; it cannot wake the Mac.
 - TaktAtlas uses the Mac’s local time and works offline.
 
+## Build from source
+
+On an Apple Silicon Mac, open `SwissClock.xcodeproj` in Xcode 26 or later, select the **TaktAtlas** scheme, then press ⌘R. TaktAtlas targets macOS 14 or later; the layered icon appearances require a compatible newer macOS. Xcode processes the icon files when it builds the app. You don’t need an Apple Developer team or any project dependencies to build and run it locally.
+
+From the repository folder:
+
+```sh
+xcodebuild -project SwissClock.xcodeproj -scheme TaktAtlas -configuration Release -destination 'platform=macOS,arch=arm64' build
+```
+
+The Apple Silicon build was tested with Xcode 27.3. An Intel build cross-compiled but was not tested on an Intel Mac.
+
 ## First launch on macOS
 
 There is no app download in this repository yet. If macOS blocks a future official build because it is not notarized, only proceed if you downloaded it from this repository and trust it.
@@ -27,4 +39,4 @@ There is no app download in this repository yet. If macOS blocks a future offici
 
 The button appears for a limited time after the blocked launch. If you don't see it, try opening the app again and return to the same settings. The exception applies only to TaktAtlas; Gatekeeper stays on. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
 
-Developed independently by **Schrotty74**. TaktAtlas is not affiliated with Swiss Federal Railways (SBB).
+Developed independently by **Schrotty74**. TaktAtlas is not affiliated with Swiss Federal Railways (SBB). The code license does not grant rights to the [SBB railway clock design](https://digital.sbb.ch/en/foundation/brand/watch/).

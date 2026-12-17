@@ -1,0 +1,84 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(process.argv[2],'utf8');
+const body=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+let now=new Date(2026,0,1,7,24,0).getTime(),nextID=1,frames=new Map(),paint=0,labels=0;
+class FakeDate extends Date { constructor(...args){super(...(args.length?args:[now]));} }
+const ctx=new Proxy({}, {get(target,key){if(key.startsWith('create'))return ()=>({addColorStop(){}});if(key==='clearRect')return ()=>{paint++};return target[key]??(()=>{});}});
+const canvas={clientWidth:320,clientHeight:320,width:0,height:0,getContext:()=>ctx,setAttribute(){labels++}};
+const events={};
+const doc={hidden:false,querySelector:()=>canvas,createElement:()=>({...canvas}),addEventListener:(k,fn)=>events[k]=fn};
+const o=vm.createContext({document:doc,window:{addEventListener:(k,fn)=>events[k]=fn},Date:FakeDate,devicePixelRatio:2,requestAnimationFrame:fn=>{const i=nextID++;frames.set(i,fn);return i},cancelAnimationFrame:i=>frames.delete(i)});
+const dyn=(expr)=>vm.runInContext(expr,o);
+const advance=(ms,monotonic)=>{now+=ms;const batch=[...frames];frames.clear();for(const [_id,fn] of batch)fn(monotonic);};
+const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-10,actual+' vs '+expected);
+const a=(h,m,s,ms)=>dyn('angles(new Date(2026,0,1,'+[h,m,s,ms].join(',')+'))');
+vm.runInContext(body,o);
+assert.equal(canvas.width,640);
+assert.equal(frames.size,1);
+near(a(7,24,58,499)[2],58.499/58.5*2*Math.PI);
+near(a(7,24,58,500)[2],2*Math.PI);
+near(a(7,24,59,990)[2],2*Math.PI);
+near(a(7,25,0,0)[2],0);
+near(a(7,25,0,0)[1]-a(7,24,59,990)[1],Math.PI/30);
+dyn('window.swissClock.configure({swiss:false})');
+near(a(7,24,30,0)[2],Math.PI);
+dyn('window.swissClock.configure({rotation:Math.PI,tilt:99,reflections:false,shadows:false,seconds:false,fps:15})');
+near(dyn('yaw'),-Math.PI);near(dyn('pitch'),dyn('normalize(99)'));
+assert.ok(dyn('Math.cos(yaw)<0'));
+dyn('window.swissClock.configure({rotation:2*Math.PI,tilt:-98})');
+near(dyn('yaw'),0);near(dyn('pitch'),dyn('normalize(-98)'));
+const cached=paint;advance(16,16);advance(16,32);advance(16,48);assert.equal(paint,cached);
+dyn('window.swissClock.configure({paused:true})');
+assert.equal(frames.size,0);advance(121000,121048);assert.equal(paint,cached);
+dyn('window.swissClock.configure({paused:false,seconds:true})');
+assert.equal(frames.size,1);assert.ok(paint>cached);
+assert.ok(vm.runInContext('last.includes(":26:")',o),'resync to wall time');
+doc.hidden=true;events.visibilitychange();assert.equal(frames.size,0);
+doc.hidden=false;events.visibilitychange();assert.equal(frames.size,1);
+assert.ok(labels>1);
+console.log('PASS Swiss and normal seconds; minute jump; rear/front orientation normalization; cache; hidden pause and wall-time resume.');
+o.count=0;
+dyn('const paintOriginal=draw; draw=(t)=>{count++;paintOriginal(t)};');
+for (const fps of [15,30,60]) {
+ dyn('window.swissClock.configure({fps:'+fps+',seconds:true,swiss:false})');
+ now=new Date(2026,0,1,7,24,48).getTime();o.count=0;
+ for(let f=0;f<120;f++)advance(1000/120,f*1000/120);
+ assert.ok(Math.abs(o.count-fps)<=1,'FPS '+fps+': '+o.count+' draws under simulated 120-Hz refresh');
+}
+dyn('window.swissClock.configure({fps:60,swiss:true})');
+now=new Date(2026,0,1,7,24,59).getTime();o.count=0;
+for(let f=0;f<59;f++)advance(1000/120,f*1000/120);
+assert.ok(o.count<=1,'static pause repeatedly repainted');
+console.log('PASS 15/30/60 FPS pacing on simulated 120-Hz refresh and no redundant repaint at Swiss dwell.');
+ctx.fillText=(label)=>o.lastCalendar=label;
+assert.equal(dyn('config.dialStyle'),'classic');
+now=new Date(2026,11,17,23,59,59,995).getTime();
+dyn("window.swissClock.configure({dialStyle:'calendar',locale:'de-AT',seconds:false})");
+assert.equal(o.lastCalendar,'Do 17');
+now=new Date(2026,11,18,0,0,0).getTime();
+dyn("paint(new Date())");
+assert.equal(o.lastCalendar,'Fr 18');
+dyn("window.swissClock.configure({locale:'en-GB'})");
+assert.equal(o.lastCalendar,'Fri 18');
+dyn("window.swissClock.configure({rotation:Math.PI})");
+assert.equal(dyn('config.dialStyle'),'calendar');
+dyn("window.swissClock.configure({dialStyle:'classic'})");
+assert.equal(dyn('config.dialStyle'),'classic');
+dyn("window.swissClock.configure({dialStyle:'not-a-style'})");
+assert.equal(dyn('config.dialStyle'),'classic');
+console.log('PASS calendar choice, German/English labels, local midnight, rear, switch back to classic, and invalid input.');
+const o3=(y,p)=>dyn('projectedOrientation('+y+','+p+')');
+for (const [deg,edge,rear] of [[0,false,false],[90,true,false],[180,false,true],[270,true,null],[360,false,false]]) {
+ const v=o3(0,deg*Math.PI/180);
+ assert.equal(v.z<.002,edge);
+ if(rear!==null)assert.equal(v.rear,rear);
+}
+for (const [a,b,rear] of [[45,30,false],[135,30,true],[45,150,true],[135,150,false]]) {
+ const {x,y,z,rear:r}=o3(a*Math.PI/180,b*Math.PI/180);
+ assert.equal(r,rear);assert.ok(z>0);
+ near(Math.hypot(x,y,z),1);
+}
+dyn("window.swissClock.configure({rotation:Math.PI*2,tilt:-Math.PI*2})");
+near(dyn('pitch'),0);
+console.log('PASS vertical full rotation, two-axis facing selection, positive readable projection, and 360° neutral wrap.');

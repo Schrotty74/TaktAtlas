@@ -1,0 +1,234 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>TaktAtlas</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent}
+canvas{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+</style>
+<canvas role="img" aria-label="TaktAtlas"></canvas>
+<script>
+'use strict';
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),tau=2*Math.PI;
+let yaw=0,pitch=0,r,last='',W,H;
+const config = {shadows:true,reflections:true,seconds:true,swiss:true,fps:30,paused:false,nativeShadow:false,dialStyle:"classic",locale:"en"};
+let frameID=0, nextFrame=-Infinity, lastFace='', dirty=true;
+function normalize(angle){return ((angle+Math.PI)%tau+tau)%tau-Math.PI;}
+// Rotate the drum around the vertical axis, then around the horizontal screen axis.
+// Choose the near side from the depth sign. Its orientation remains readable: the
+// in-plane projection has positive determinant on either side, with no mirrored dial.
+function projectedOrientation(yaw,pitch){
+ const nx=Math.sin(yaw),cy=Math.cos(yaw);
+ const ny=-Math.sin(pitch)*cy,nz=Math.cos(pitch)*cy;
+ const sign=nz<0 ? -1 : 1;
+ // Remove floating-point remnants at exact quarter turns (including a negative zero).
+ const x=Math.abs(nx)<1e-12 ? 0 : nx*sign;
+ const y=Math.abs(ny)<1e-12 ? 0 : ny*sign;
+ return {x,y,z:Math.max(.0001,Math.abs(nz)),rear:sign<0};
+}
+function size(){
+ const d=Math.min(devicePixelRatio||1,2);
+ W=Math.max(1,canvas.clientWidth);H=Math.max(1,canvas.clientHeight);
+ canvas.width=Math.ceil(W*d);canvas.height=Math.ceil(H*d);
+ r=Math.min(W,H)*.425;
+ c.setTransform(d*r/500,0,0,d*r/500,W*d/2,H*d/2);
+ cached=''; dirty=true;
+}
+
+function gradient(g,colors){colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
+function disk(radius,fill,x=0,y=0){
+ c.fillStyle=fill;c.beginPath();c.arc(x,y,radius,0,tau);c.fill();
+}
+function angles(t){
+ const m=t.getMinutes(),s=t.getSeconds()+t.getMilliseconds()/1000;
+ return [(t.getHours()%12+m/60)*tau/12,m*tau/60,(config.swiss ? Math.min(1,s/58.5) : s/60)*tau];
+}
+const layer=document.createElement('canvas');
+const calendarLayer=document.createElement('canvas');
+calendarLayer.width=416;calendarLayer.height=176;
+let calendarKey='';
+function localDayKey(t){return [t.getFullYear(),t.getMonth()+1,t.getDate()].join('-');}
+function calendarLabel(t,locale){
+ const days=locale==='de'?['So','Mo','Di','Mi','Do','Fr','Sa']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ return days[t.getDay()]+' '+t.getDate();
+}
+function drawCalendar(t){
+ const key=config.locale+':'+localDayKey(t);
+ if(key!==calendarKey){
+  const k=calendarLayer.getContext('2d');
+  k.clearRect(0,0,calendarLayer.width,calendarLayer.height);
+  k.save();k.scale(2,2);
+  k.beginPath();k.roundRect(2,2,204,84,12);
+  k.fillStyle='#ebede9';k.fill();k.strokeStyle='#c9cecc';k.lineWidth=2;k.stroke();
+  k.fillStyle='#232b2e';k.font='600 53px -apple-system, Helvetica Neue, Arial, sans-serif';
+  k.textAlign='center';k.textBaseline='middle';
+  k.fillText(calendarLabel(t,config.locale),104,46,176);
+  k.restore();
+  calendarKey=key;
+ }
+ c.drawImage(calendarLayer,105,-44,208,88);
+}
+let cached='';
+function draw(t){
+ // Read wall time on each rendered frame to avoid drift across sleep or time adjustments.
+ const label=t.getHours()+':'+t.getMinutes()+':'+t.getSeconds();
+ if(label!==last){canvas.setAttribute('aria-label',t.toLocaleTimeString());last=label}
+ c.clearRect(-W*500/r,-H*500/r,W*1000/r,H*1000/r);
+ // Orthografische Projektion des Zylinders und seiner Zifferblattebenen
+ // Die Rückseite hat ihre eigene, um 180° gedrehte lokale Achse.
+ const {x,y,z}=projectedOrientation(yaw,pitch);
+ const a=Math.atan2(y,x),h=Math.hypot(x,y),u=Math.cos(a),v=Math.sin(a);
+ const edge=z<.002;
+ function plane(depth){
+  c.save();c.translate(x*depth,y*depth);c.rotate(a);c.scale(z,1);c.rotate(-a);
+ }
+ const key=[yaw,pitch,canvas.width,canvas.height,r,config.shadows,config.nativeShadow].join(',');
+ if(cached!==key){
+ const steel=['#434649','#85898c','#dddfe0','#f9fafa','#a6aaad','#878b8d','#bfc2c4','#878b8e','#47494b','#676a6d','#313437'];
+ const seam=['#17191b','#56595c','#212325'];
+ const rim=['#595b5e','#fdfdfd','#b5b8ba','#787c80','#e5e6e7','#45474a'];
+ function shell(back,front,R,colors){
+  c.save();c.rotate(a);
+  c.beginPath();c.ellipse(back*h,0,R*z,R,0,Math.PI/2,1.5*Math.PI);
+  c.ellipse(front*h,0,R*z,R,0,-Math.PI/2,Math.PI/2);c.closePath();
+  const light=u-.45*v;
+  c.fillStyle=gradient(c.createLinearGradient(0,-R,0,R),light>=0?colors:colors.slice().reverse());
+  c.fill();c.restore();
+ }
+ c.save();
+ const px=canvas.width/W*r/500;
+ if(config.shadows && !config.nativeShadow){c.shadowColor='rgba(20,18,14,.32)';c.shadowOffsetX=26*px;c.shadowOffsetY=42*px;c.shadowBlur=51*px;}
+ shell(-94,94,498,steel);c.restore();
+ shell(-95,-81,500,rim);shell(-82,-76,500,seam);
+ shell(-77,77,500,steel);shell(76,82,500,seam);shell(81,95,500,rim);
+ if(!edge){
+ plane(95);
+ const metal=gradient(c.createConicGradient?c.createConicGradient(.25,0,0):c.createLinearGradient(-500,-500,500,500),['#929699','#f4f4f3','#a1a5a7','#56595c','#bec0c2','#fff','#878a8b','#e6e8e8','#737679','#c6c8c9','#929699']);
+ disk(500,'#434548');disk(498,metal);disk(491,gradient(c.createLinearGradient(-220,-470,230,470),['#fff','#b7babc','#55585a']));disk(488,metal);disk(469,'#333638');disk(466,gradient(c.createLinearGradient(0,-470,0,470),['#393c3f','#898d90','#fdfdfc']));
+ c.beginPath();c.arc(0,0,459,0,tau);c.clip();
+ disk(460,gradient(c.createLinearGradient(-450,-200,450,200),['#55595a','#bbbfc0','#44484b']));
+ c.translate(-x*27/z,-y*27/z);
+ disk(485,gradient(c.createRadialGradient(-100,-130,20,0,0,488),['#fffefb','#fdfdfb','#f6f6f3']));
+ c.fillStyle='#111315';
+ for(let i=0;i<60;i++){
+  const major=i%5===0,w=major?32:11;
+  c.fillRect(-w/2,-442,w,major?112:40);c.rotate(tau/60);
+ }
+ c.restore();
+ }
+ if(layer.width!==canvas.width||layer.height!==canvas.height){
+  layer.width=canvas.width;layer.height=canvas.height;
+ }
+ layer.getContext('2d').clearRect(0,0,layer.width,layer.height);
+ layer.getContext('2d').drawImage(canvas,0,0);cached=key;
+ }else{
+ c.save();c.resetTransform();c.drawImage(layer,0,0);c.restore();
+ }
+ if(edge)return;
+ plane(95);
+ c.beginPath();c.arc(0,0,459,0,tau);c.clip();
+ c.translate(-x*27/z,-y*27/z);
+ if(config.dialStyle==='calendar')drawCalendar(t);
+ const [hour,min,sec]=angles(t);
+ function hand(angle,depth,width,length,tail,color,red=false){
+  c.save();c.translate(x*depth/z,y*depth/z);c.rotate(angle);
+  if(config.shadows){c.shadowColor='#16171952';c.shadowBlur=depth*.35*canvas.width/W*r/500;c.shadowOffsetX=depth*.22*canvas.width/W*r/500;c.shadowOffsetY=depth*.32*canvas.width/W*r/500;}
+  c.fillStyle=color;c.beginPath();c.rect(-width/2,-length,width,length+tail);
+  if(red){c.moveTo(44,-302);c.arc(0,-302,44,0,tau);c.moveTo(16,0);c.arc(0,0,16,0,tau)}
+  c.fill();c.restore();
+ }
+ hand(hour,7,48,293,84,'#101113');hand(min,13,34,425,101,'#0c0d0f');if(config.seconds) hand(sec,19,10,302,126,'#df1018',true);
+ c.translate(x*27/z,y*27/z);
+ if(config.shadows) disk(460,gradient(c.createRadialGradient(6,9,415,6,9,470),['#0000','#00000008','#00000078']));
+ if(config.reflections){
+ // A cool falloff next to the reflected window catches the light even over the white face.
+ const shift=x*185+Math.sin(pitch)*75;
+ const g=c.createLinearGradient(-344+shift,-410,208+shift,416);
+ for(const [at,color] of [
+  [0,'rgba(76,108,131,.075)'],[.28,'rgba(112,155,175,.027)'],
+  [.388,'rgba(255,255,255,0)'],[.408,'rgba(255,255,255,.16)'],
+  [.47,'rgba(255,255,255,.22)'],[.48,'rgba(176,207,222,.105)'],
+  [.493,'rgba(77,119,150,.078)'],[.569,'rgba(136,169,187,0)'],
+  [.83,'rgba(155,196,217,0)'],[1,'rgba(155,196,217,.06)']
+ ])g.addColorStop(at,color);
+ disk(460,g);
+ c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3.75;
+ c.beginPath();c.arc(0,0,455,3.42+x*.35,4.8+x*.35);c.stroke();
+ }
+ c.restore();
+}
+function paint(t){
+ const s=t.getSeconds()+t.getMilliseconds()/1000;
+ const stable=!config.seconds || (config.swiss && s>=58.5);
+ const face=stable ? [t.getHours(),t.getMinutes(),config.seconds,config.dialStyle==='calendar' ? localDayKey(t) : ''].join(':') : '';
+ if(dirty || !face || lastFace!==face){draw(t);lastFace=face;dirty=false;}
+}
+function active(){return !config.paused && !document.hidden;}
+function stop(){
+ if(frameID){cancelAnimationFrame(frameID);frameID=0;}
+ nextFrame=-Infinity;
+}
+function tick(timestamp){
+ frameID=0;
+ if(!active())return;
+ const period=1000/config.fps;
+ if(timestamp+0.25>=nextFrame){
+  if(!Number.isFinite(nextFrame) || timestamp-nextFrame>period) nextFrame=timestamp+period;
+  else nextFrame+=period;
+  paint(new Date());
+ }
+ frameID=requestAnimationFrame(tick);
+}
+function resume(){
+ stop();
+ if(active()){
+  dirty=true;paint(new Date());
+  frameID=requestAnimationFrame(tick);
+ }
+}
+window.swissClock=Object.freeze({
+ configure(values={}){
+  const wasActive=active();
+  let changed=false,rateChanged=false;
+  if(Number.isFinite(values.rotation)){const v=normalize(values.rotation);changed||=v!==yaw;yaw=v;}
+  if(Number.isFinite(values.tilt)){const v=normalize(values.tilt);changed||=v!==pitch;pitch=v;}
+  for(const key of ['shadows','reflections','seconds','swiss','paused','nativeShadow']){
+   if(typeof values[key]==='boolean' && values[key]!==config[key]){config[key]=values[key];changed=true;}
+  }
+  if(['classic','calendar'].includes(values.dialStyle) && values.dialStyle!==config.dialStyle){config.dialStyle=values.dialStyle;changed=true;}
+  if(typeof values.locale==='string' && values.locale.length){
+   const locale=/^de(?:-|_|$)/i.test(values.locale)?'de':'en';
+   if(locale!==config.locale){config.locale=locale;changed=true;}
+  }
+  if([15,30,60].includes(values.fps) && config.fps!==values.fps){config.fps=values.fps;rateChanged=true;}
+  dirty||=changed;
+  if(!active())stop();
+  else if(!wasActive || !frameID || rateChanged) resume();
+  else if(dirty)paint(new Date());
+ },
+ // Optional alpha-only projection for native consumers; no animation IDs are changed.
+ alphaMask(){
+  if(dirty)paint(new Date());
+  const mask=document.createElement('canvas');
+  mask.width=canvas.width;mask.height=canvas.height;
+  const m=mask.getContext('2d');
+  const {x,y,z}=projectedOrientation(yaw,pitch);
+  const h=Math.hypot(x,y);
+  const scale=Math.min(devicePixelRatio||1,2)*r/500;
+  m.setTransform(scale,0,0,scale,mask.width/2,mask.height/2);
+  m.rotate(Math.atan2(y,x));m.beginPath();
+  m.ellipse(-95*h,0,500*z,500,0,Math.PI/2,1.5*Math.PI);
+  m.ellipse(95*h,0,500*z,500,0,-Math.PI/2,Math.PI/2);
+  m.closePath();m.fill();
+  return mask.toDataURL('image/png');
+ },
+ resync(){dirty=true;if(active())paint(new Date());}
+});
+size();
+window.addEventListener('resize',()=>{size();if(active())paint(new Date());});
+document.addEventListener('visibilitychange',resume);
+resume();
+</script>
+</html>

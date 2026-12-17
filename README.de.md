@@ -17,6 +17,18 @@ Eine Mac-Schreibtischuhr, inspiriert von der Schweizer Bahnhofsuhr.
 - Der Wecker klingelt einmal oder täglich, solange TaktAtlas läuft. Er kann den Mac nicht aufwecken.
 - TaktAtlas nutzt die lokale Uhrzeit des Macs und funktioniert offline.
 
+## Aus dem Quellcode bauen
+
+Öffne auf einem Mac mit Apple Silicon die Datei `SwissClock.xcodeproj` in Xcode 26 oder neuer. Wähle das Schema **TaktAtlas** und starte die App mit ⌘R. TaktAtlas setzt macOS 14 oder neuer voraus. Die Darstellungsvarianten des App-Symbols brauchen eine neuere macOS-Version, die sie unterstützt. Xcode verarbeitet die Symboldaten beim Bauen. Für einen lokalen Build brauchst du weder ein Apple-Developer-Team noch zusätzliche Projektabhängigkeiten.
+
+Im Repository-Ordner:
+
+```sh
+xcodebuild -project SwissClock.xcodeproj -scheme TaktAtlas -configuration Release -destination 'platform=macOS,arch=arm64' build
+```
+
+Der Apple-Silicon-Build wurde mit Xcode 27.3 geprüft. Der Code ließ sich auch für Intel kompilieren, wurde aber nicht auf einem Intel-Mac ausgeführt.
+
 ## Erster Start unter macOS
 
 Hier steht noch keine App zum Download. Falls macOS später eine offizielle Version blockiert, weil sie nicht notarisiert ist, fahre nur fort, wenn sie aus diesem Repository stammt und du ihr vertraust.
@@ -27,4 +39,4 @@ Hier steht noch keine App zum Download. Falls macOS später eine offizielle Vers
 
 Die Schaltfläche ist nach dem blockierten Start nur eine begrenzte Zeit sichtbar. Falls sie fehlt, versuche die App erneut zu öffnen und kehre zu den Einstellungen zurück. Die Ausnahme gilt nur für TaktAtlas. Gatekeeper bleibt eingeschaltet. Siehe [Apples Anleitung zum sicheren Öffnen von Apps](https://support.apple.com/de-at/102445).
 
-Eigenständig entwickelt von **Schrotty74**. TaktAtlas ist kein Produkt der Schweizerischen Bundesbahnen (SBB).
+Eigenständig entwickelt von **Schrotty74**. TaktAtlas ist kein Produkt der Schweizerischen Bundesbahnen (SBB). Die Lizenz für den Quellcode gewährt keine Rechte am [Design der SBB-Bahnhofsuhr](https://digital.sbb.ch/de/foundation/brand/watch/).

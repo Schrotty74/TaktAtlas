@@ -1,0 +1,83 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		AC0000000000000000000001 = {isa = PBXBuildFile; fileRef = AC0000000000000000000011; };
+		AC0000000000000000000002 = {isa = PBXBuildFile; fileRef = AC0000000000000000000012; };
+		AC0000000000000000000003 = {isa = PBXBuildFile; fileRef = AC0000000000000000000013; };
+		AC0000000000000000000004 = {isa = PBXBuildFile; fileRef = AC0000000000000000000014; };
+		AC0000000000000000000005 = {isa = PBXBuildFile; fileRef = AC0000000000000000000015; };
+		AC0000000000000000000006 = {isa = PBXBuildFile; fileRef = AC0000000000000000000016; };
+		AC0000000000000000000007 = {isa = PBXBuildFile; fileRef = AC0000000000000000000017; };
+		AC0000000000000000000008 = {isa = PBXBuildFile; fileRef = AC0000000000000000000022; };
+		AC0000000000000000000009 = {isa = PBXBuildFile; fileRef = AC0000000000000000000023; };
+		AC0000000000000000000011 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwissClockApp.swift; sourceTree = "<group>"; };
+		AC0000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockController.swift; sourceTree = "<group>"; };
+		AC0000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockWindow.swift; sourceTree = "<group>"; };
+		AC0000000000000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		AC0000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.html; path = Clock.html; sourceTree = "<group>"; };
+		AC0000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		AC0000000000000000000017 = {isa = PBXVariantGroup; children = (AC0000000000000000000018, AC0000000000000000000019); name = Localizable.strings; sourceTree = "<group>"; };
+		AC0000000000000000000018 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AC0000000000000000000019 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		AC0000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AC0000000000000000000021 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaktAtlas.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC0000000000000000000022 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockAlarm.swift; sourceTree = "<group>"; };
+		AC0000000000000000000023 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmSchedule.swift; sourceTree = "<group>"; };
+		AC0000000000000000000030 = {isa = PBXGroup; children = (AC0000000000000000000031, AC0000000000000000000034); sourceTree = "<group>"; };
+		AC0000000000000000000031 = {isa = PBXGroup; children = (AC0000000000000000000032, AC0000000000000000000033, AC0000000000000000000020); path = SwissClock; sourceTree = "<group>"; };
+		AC0000000000000000000032 = {isa = PBXGroup; children = (AC0000000000000000000011, AC0000000000000000000012, AC0000000000000000000013, AC0000000000000000000014, AC0000000000000000000022, AC0000000000000000000023); path = Sources; sourceTree = "<group>"; };
+		AC0000000000000000000033 = {isa = PBXGroup; children = (AC0000000000000000000015, AC0000000000000000000016, AC0000000000000000000017); path = Resources; sourceTree = "<group>"; };
+		AC0000000000000000000034 = {isa = PBXGroup; children = (AC0000000000000000000021); name = Products; sourceTree = "<group>"; };
+		AC0000000000000000000041 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC0000000000000000000001, AC0000000000000000000002, AC0000000000000000000003, AC0000000000000000000004, AC0000000000000000000008, AC0000000000000000000009); runOnlyForDeploymentPostprocessing = 0; };
+		AC0000000000000000000042 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		AC0000000000000000000043 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AC0000000000000000000005, AC0000000000000000000006, AC0000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };
+		AC0000000000000000000050 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC0000000000000000000060;
+			buildPhases = (AC0000000000000000000041, AC0000000000000000000042, AC0000000000000000000043);
+			buildRules = (); dependencies = ();
+			name = TaktAtlas; productName = TaktAtlas;
+			productReference = AC0000000000000000000021;
+			productType = "com.apple.product-type.application";
+		};
+		AC0000000000000000000051 = {
+			isa = PBXProject; attributes = { LastUpgradeCheck = 2730; };
+			buildConfigurationList = AC0000000000000000000061;
+			compatibilityVersion = "Xcode 14.0"; developmentRegion = en;
+			hasScannedForEncodings = 0; knownRegions = (en, de, Base);
+			mainGroup = AC0000000000000000000030; productRefGroup = AC0000000000000000000034;
+			projectDirPath = ""; projectRoot = ""; targets = (AC0000000000000000000050);
+		};
+		AC0000000000000000000060 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000062, AC0000000000000000000063); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		AC0000000000000000000061 = {isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000064, AC0000000000000000000065); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		AC0000000000000000000062 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1;
+			CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual;
+			GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = SwissClock/Info.plist;
+			PRODUCT_BUNDLE_IDENTIFIER = de.schrotty74.SwissClock;
+			PRODUCT_NAME = "$(TARGET_NAME)"; EXECUTABLE_NAME = SwissClock; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			SWIFT_VERSION = 5.0;
+		};};
+		AC0000000000000000000063 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+			MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1;
+			CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual;
+			GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = SwissClock/Info.plist;
+			PRODUCT_BUNDLE_IDENTIFIER = de.schrotty74.SwissClock;
+			PRODUCT_NAME = "$(TARGET_NAME)"; EXECUTABLE_NAME = SwissClock; SWIFT_OPTIMIZATION_LEVEL = "-O";
+			SWIFT_VERSION = 5.0;
+		};};
+		AC0000000000000000000064 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			SDKROOT = macosx; ALWAYS_SEARCH_USER_PATHS = NO; ARCHS = arm64; MACOSX_DEPLOYMENT_TARGET = 14.0;
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+		};};
+		AC0000000000000000000065 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			SDKROOT = macosx; ALWAYS_SEARCH_USER_PATHS = NO; ARCHS = arm64; MACOSX_DEPLOYMENT_TARGET = 14.0;
+		};};
+	};
+	rootObject = AC0000000000000000000051;
+}
