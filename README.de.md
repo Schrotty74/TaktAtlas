@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Eine Mac-Schreibtischuhr, inspiriert von der Schweizer Bahnhofsuhr.
+TaktAtlas ist eine 3D-Schreibtischuhr für macOS. Du kannst sie drehen, um beide Seiten zu sehen, ein Zifferblatt mit Wochentag und Datum wählen und einen einmaligen oder täglichen Wecker stellen.
 
 | Original-Zifferblatt | Zifferblatt mit Datum |
 | :---: | :---: |
