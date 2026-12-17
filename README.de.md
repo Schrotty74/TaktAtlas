@@ -17,4 +17,14 @@ Eine Mac-Schreibtischuhr, inspiriert von der Schweizer Bahnhofsuhr.
 - Der Wecker klingelt einmal oder täglich, solange TaktAtlas läuft. Er kann den Mac nicht aufwecken.
 - TaktAtlas nutzt die lokale Uhrzeit des Macs und funktioniert offline.
 
+## Erster Start unter macOS
+
+Hier steht noch keine App zum Download. Falls macOS später eine offizielle Version blockiert, weil sie nicht notarisiert ist, fahre nur fort, wenn sie aus diesem Repository stammt und du ihr vertraust.
+
+1. Versuche einmal, **TaktAtlas** zu öffnen.
+2. Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und scrolle zu **Sicherheit**.
+3. Klicke bei TaktAtlas auf **Dennoch öffnen** und bestätige mit **Öffnen**. macOS fragt gegebenenfalls nach einer Bestätigung mit Passwort oder Touch ID.
+
+Die Schaltfläche ist nach dem blockierten Start nur eine begrenzte Zeit sichtbar. Falls sie fehlt, versuche die App erneut zu öffnen und kehre zu den Einstellungen zurück. Die Ausnahme gilt nur für TaktAtlas. Gatekeeper bleibt eingeschaltet. Siehe [Apples Anleitung zum sicheren Öffnen von Apps](https://support.apple.com/de-at/102445).
+
 Eigenständig entwickelt von **Schrotty74**. TaktAtlas ist kein Produkt der Schweizerischen Bundesbahnen (SBB).
