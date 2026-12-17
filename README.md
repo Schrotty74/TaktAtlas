@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md)
 
-A Mac desktop clock inspired by the Swiss railway clock.
+TaktAtlas is a 3D desktop clock for macOS. You can turn it around to see both sides, choose a face with the weekday and date, and set a one-time or daily alarm.
 
 | Original dial | Dial with date |
 | :---: | :---: |
