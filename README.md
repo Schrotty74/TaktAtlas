@@ -44,3 +44,7 @@ This beta is ad-hoc signed and not notarized. If macOS blocks it, proceed only i
 The button appears for a limited time after the blocked launch. If you don't see it, try opening the app again and return to the same settings. The exception applies only to TaktAtlas; Gatekeeper stays on. See [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445).
 
 Developed independently by **Schrotty74**. TaktAtlas is not affiliated with Swiss Federal Railways (SBB). The code license does not grant rights to the [SBB railway clock design](https://digital.sbb.ch/en/foundation/brand/watch/).
+
+## Repo activity
+
+![TaktAtlas repository activity on GitHub](https://repobeats.axiom.co/api/embed/655d779c90cd5c9db1ab1f65700dcdf7425f50fa.svg)
