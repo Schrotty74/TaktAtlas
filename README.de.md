@@ -29,9 +29,13 @@ xcodebuild -project SwissClock.xcodeproj -scheme TaktAtlas -configuration Releas
 
 Der Apple-Silicon-Build wurde mit Xcode 27.3 geprüft. Der Code ließ sich auch für Intel kompilieren, wurde aber nicht auf einem Intel-Mac ausgeführt.
 
+## Download
+
+[TaktAtlas Beta 1](https://github.com/Schrotty74/TaktAtlas/releases/tag/v0.1.0-beta.1) ist für Macs mit Apple Silicon. Öffne die DMG und zieh **TaktAtlas** in den Ordner **Programme**. In der [Prüfsummendatei](https://github.com/Schrotty74/TaktAtlas/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) steht je eine Prüfsumme für die DMG und die ZIP.
+
 ## Erster Start unter macOS
 
-Hier steht noch keine App zum Download. Falls macOS später eine offizielle Version blockiert, weil sie nicht notarisiert ist, fahre nur fort, wenn sie aus diesem Repository stammt und du ihr vertraust.
+Diese Beta ist ad-hoc signiert und nicht notarisiert. Wenn macOS sie blockiert, öffne sie nur, wenn du sie aus diesem Repository geladen hast und ihr vertraust.
 
 1. Versuche einmal, **TaktAtlas** zu öffnen.
 2. Öffne **Systemeinstellungen → Datenschutz & Sicherheit** und scrolle zu **Sicherheit**.
